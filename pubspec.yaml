@@ -42,6 +42,13 @@ dependencies:
   fl_chart: ^1.1.0
   keyboard_safe: ^1.0.0
   customizable_space_bar: ^0.2.0
+  dio: ^5.9.0
+  cookie_jar: ^4.0.8
+  dio_cookie_manager: ^3.3.0
+  flutter_riverpod: ^2.6.1
+  device_info_plus: ^11.5.0
+  another_flutter_splash_screen: ^1.2.1
+  flutter_launcher_icons: ^0.14.4
 
 dev_dependencies:
   flutter_test:
@@ -71,6 +78,13 @@ flutter:
   assets:
     - assets/image/
     - assets/image/adheris.svg
+
+
+flutter_icons:
+  ios: true
+  android: true
+  image_path_ios: "assets/launcher/app_icons.png"
+  image_path_android: "assets/launcher/app_icons.png"
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

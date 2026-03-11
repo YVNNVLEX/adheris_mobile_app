@@ -1,16 +1,26 @@
-# adheris
+# Adheris Mobile
 
-A new Flutter project.
+## API Configuration (Auto)
 
-## Getting Started
+The app now auto-selects API base URL:
 
-This project is a starting point for a Flutter application.
+- Android emulator: `http://10.0.2.2:8000`
+- Real device: `http://<localNetworkHost>:8000`
+- iOS simulator: `http://127.0.0.1:8000`
 
-A few resources to get you started if this is your first Flutter project:
+To change host for real devices, edit:
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+- `lib/core/config/app_config.dart` -> `localNetworkHost`
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Run backend on LAN:
+
+```bash
+cd api
+php artisan serve --host=0.0.0.0 --port=8000
+```
+
+You can still force a custom URL when needed:
+
+```bash
+flutter run --dart-define=API_BASE_URL=http://your-host:8000
+```
