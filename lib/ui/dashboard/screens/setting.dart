@@ -21,6 +21,7 @@ class SettingScreen extends StatelessWidget {
                 )
               ),
               child: CardUser(
+                username: "N'Guessan Kouakou Yann Alex",
                 labelProfil: "N", 
                 groupe: "Groupe 1", 
                 dateEntry: "02/03/2026", 
@@ -39,7 +40,7 @@ class SettingScreen extends StatelessWidget {
                   settingLabel: "Se deconnecter", 
                   settingIcon: Icons.logout,
                   iconColor: Colors.redAccent,
-                  labelColor: Colors.redAccent,
+                  labelColor: Colors.red,
                 ),
               ],
             ),

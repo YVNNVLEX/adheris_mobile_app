@@ -22,8 +22,12 @@ class Dashboard extends StatelessWidget {
         actions: <Widget>[
           IconButton(
             onPressed: () => context.go('/dashboard/setting'), 
+            icon: Icon(Icons.notifications),
+          ),
+          IconButton(
+            onPressed: () => context.go('/dashboard/setting'), 
             icon: Icon(Icons.settings),
-          )
+          ),
         ],
       ),
       body: SafeArea(

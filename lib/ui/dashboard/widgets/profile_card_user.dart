@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 class CardUser extends StatelessWidget {
   const CardUser({
     super.key, 
+    required this.username,
     required this.labelProfil, 
     this.pictureProfil, 
     required this.groupe,
@@ -12,6 +13,7 @@ class CardUser extends StatelessWidget {
     });
 
   final String labelProfil;
+  final String username;
   final String? pictureProfil;
   final String groupe;
   final String dateEntry;
@@ -46,9 +48,20 @@ class CardUser extends StatelessWidget {
             )
           ],
         ),
-        Text(adhNumber, style: GoogleFonts.poppins(),),
-        Text(groupe, style: GoogleFonts.poppins(),),
-        Text(dateEntry, style: GoogleFonts.poppins(),),
+        Text(username, style: GoogleFonts.poppins(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: Colors.white
+        ),),
+        Text(adhNumber, style: GoogleFonts.poppins(
+          color: Colors.white
+        ),),
+        Text(groupe, style: GoogleFonts.poppins(
+          color: Colors.white
+        ),),
+        Text(dateEntry, style: GoogleFonts.poppins(
+          color: Colors.white
+        ),),
       ],
     );
   }
