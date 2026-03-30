@@ -31,7 +31,7 @@ class UserTransaction {
   String get signedAmount {
     final String sign = isOutgoing ? '-' : '+';
     final double amount = amountCents / 100;
-    return '$sign${amount.toStringAsFixed(2)} $currency';
+    return '$sign ${amount.toStringAsFixed(0)} $currency';
   }
 
   String get displayDate {
@@ -43,6 +43,16 @@ class UserTransaction {
     final String day = date.day.toString().padLeft(2, '0');
     final String month = date.month.toString().padLeft(2, '0');
     return '$day/$month/${date.year}';
+  }
+
+  String get searchableText {
+    return <String>[
+      title,
+      operationType,
+      direction,
+      signedAmount,
+      displayDate,
+    ].join(' ').toLowerCase();
   }
 
   factory UserTransaction.fromJson(Map<String, dynamic> json) {

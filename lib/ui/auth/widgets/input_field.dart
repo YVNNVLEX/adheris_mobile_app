@@ -12,6 +12,9 @@ class InputFields extends StatelessWidget {
     this.textInputAction,
     this.obscureText = false,
     this.enabled = true,
+    this.readOnly = false,
+    this.onTap,
+    this.maxLines = 1,
   });
 
   final String label;
@@ -22,6 +25,9 @@ class InputFields extends StatelessWidget {
   final TextInputAction? textInputAction;
   final bool obscureText;
   final bool enabled;
+  final bool readOnly;
+  final VoidCallback? onTap;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +42,9 @@ class InputFields extends StatelessWidget {
           textInputAction: textInputAction,
           obscureText: obscureText,
           enabled: enabled,
+          readOnly: readOnly,
+          onTap: onTap,
+          maxLines: maxLines,
           decoration: InputDecoration(
             border: OutlineInputBorder(
               borderSide: const BorderSide(width: 1, color: Colors.grey),

@@ -7,6 +7,10 @@ abstract class AuthRepository {
     required String password,
     bool remember,
   });
+
+  Future<AuthenticatedUser?> getCurrentUser();
+
+  Future<void> logout();
 }
 
 class AuthRepositoryImpl implements AuthRepository {
@@ -26,5 +30,15 @@ class AuthRepositoryImpl implements AuthRepository {
       password: password,
       remember: remember,
     );
+  }
+
+  @override
+  Future<AuthenticatedUser?> getCurrentUser() {
+    return _remoteDataSource.getCurrentUser();
+  }
+
+  @override
+  Future<void> logout() {
+    return _remoteDataSource.logout();
   }
 }

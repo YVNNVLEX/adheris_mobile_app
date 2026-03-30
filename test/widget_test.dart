@@ -1,11 +1,37 @@
+import 'package:adheris/main.dart';
+import 'package:adheris/ui/auth/data/auth_repository.dart';
+import 'package:adheris/ui/auth/models/authenticated_user.dart';
+import 'package:adheris/ui/auth/viewmodels/auth_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:adheris/main.dart';
+class _FakeAuthRepository implements AuthRepository {
+  @override
+  Future<AuthenticatedUser?> getCurrentUser() async => null;
+
+  @override
+  Future<AuthenticatedUser> login({
+    required String email,
+    required String password,
+    bool remember = true,
+  }) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> logout() async {}
+}
 
 void main() {
   testWidgets('Login screen is rendered', (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: MyApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: <Override>[
+          authRepositoryProvider.overrideWithValue(_FakeAuthRepository()),
+        ],
+        child: const MyApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Connexion'), findsOneWidget);

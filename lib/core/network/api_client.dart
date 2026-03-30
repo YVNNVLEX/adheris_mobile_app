@@ -1,30 +1,61 @@
+import 'dart:io';
+
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../config/app_config.dart';
 import 'api_exception.dart';
 
 class ApiClient {
-  ApiClient._internal()
-    : _dio = Dio(
-        BaseOptions(
-          baseUrl: AppConfig.apiBaseUrl,
-          connectTimeout: const Duration(seconds: 15),
-          receiveTimeout: const Duration(seconds: 15),
-          responseType: ResponseType.json,
-          headers: <String, String>{'Accept': 'application/json'},
-        ),
-      ) {
-    _dio.interceptors.add(CookieManager(_cookieJar));
-  }
+  ApiClient._internal();
 
   static final ApiClient _instance = ApiClient._internal();
 
   factory ApiClient() => _instance;
 
-  final Dio _dio;
-  final CookieJar _cookieJar = CookieJar();
+  late final Dio _dio;
+  late final PersistCookieJar _cookieJar;
+  bool _initialized = false;
+
+  static Future<void> initialize() => _instance._initialize();
+
+  Future<void> _initialize() async {
+    if (_initialized) {
+      return;
+    }
+
+    final Directory appDirectory = await getApplicationDocumentsDirectory();
+    final String cookieDirectory =
+        '${appDirectory.path}${Platform.pathSeparator}cookies';
+
+    _cookieJar = PersistCookieJar(
+      ignoreExpires: true,
+      storage: FileStorage(cookieDirectory),
+    );
+
+    _dio = Dio(
+      BaseOptions(
+        baseUrl: AppConfig.apiBaseUrl,
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 15),
+        responseType: ResponseType.json,
+        headers: <String, String>{'Accept': 'application/json'},
+      ),
+    );
+    _dio.interceptors.add(CookieManager(_cookieJar));
+
+    _initialized = true;
+  }
+
+  Future<void> _ensureInitialized() async {
+    if (_initialized) {
+      return;
+    }
+
+    await _initialize();
+  }
 
   Future<Response<dynamic>> post(
     String path, {
@@ -32,13 +63,18 @@ class ApiClient {
     Map<String, dynamic>? queryParameters,
   }) async {
     try {
-      return await _dio.post<dynamic>(
+      await _ensureInitialized();
+
+      final Response<dynamic> response = await _dio.post<dynamic>(
         path,
         data: data,
         queryParameters: queryParameters,
       );
+
+      _throwIfErrorStatus(response);
+      return response;
     } on DioException catch (error) {
-      throw ApiException(_buildErrorMessage(error));
+      throw _buildApiException(error);
     } catch (_) {
       throw ApiException(
         'Une erreur inattendue est survenue. Veuillez reessayer.',
@@ -51,9 +87,17 @@ class ApiClient {
     Map<String, dynamic>? queryParameters,
   }) async {
     try {
-      return await _dio.get<dynamic>(path, queryParameters: queryParameters);
+      await _ensureInitialized();
+
+      final Response<dynamic> response = await _dio.get<dynamic>(
+        path,
+        queryParameters: queryParameters,
+      );
+
+      _throwIfErrorStatus(response);
+      return response;
     } on DioException catch (error) {
-      throw ApiException(_buildErrorMessage(error));
+      throw _buildApiException(error);
     } catch (_) {
       throw ApiException(
         'Une erreur inattendue est survenue. Veuillez reessayer.',
@@ -61,12 +105,138 @@ class ApiClient {
     }
   }
 
-  String _buildErrorMessage(DioException error) {
-    final Object? payload = error.response?.data;
-    if (payload is Map<String, dynamic>) {
-      final String? topLevelMessage = payload['message']?.toString();
-      final Object? rawErrors = payload['errors'];
+  Future<Response<dynamic>> delete(
+    String path, {
+    Map<String, dynamic>? data,
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    try {
+      await _ensureInitialized();
 
+      final Response<dynamic> response = await _dio.delete<dynamic>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+      );
+
+      _throwIfErrorStatus(response);
+      return response;
+    } on DioException catch (error) {
+      throw _buildApiException(error);
+    } catch (_) {
+      throw ApiException(
+        'Une erreur inattendue est survenue. Veuillez reessayer.',
+      );
+    }
+  }
+
+  Future<Response<dynamic>> patch(
+    String path, {
+    Map<String, dynamic>? data,
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    try {
+      await _ensureInitialized();
+
+      final Response<dynamic> response = await _dio.patch<dynamic>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+      );
+
+      _throwIfErrorStatus(response);
+      return response;
+    } on DioException catch (error) {
+      throw _buildApiException(error);
+    } catch (_) {
+      throw ApiException(
+        'Une erreur inattendue est survenue. Veuillez reessayer.',
+      );
+    }
+  }
+
+  Future<Response<dynamic>> rawPost(
+    String path, {
+    Map<String, dynamic>? data,
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    try {
+      await _ensureInitialized();
+
+      return await _dio.post<dynamic>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+        options: Options(validateStatus: (_) => true),
+      );
+    } on DioException catch (error) {
+      throw _buildApiException(error);
+    } catch (_) {
+      throw ApiException(
+        'Une erreur inattendue est survenue. Veuillez reessayer.',
+      );
+    }
+  }
+
+  Future<Response<dynamic>> rawGet(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    try {
+      await _ensureInitialized();
+
+      return await _dio.get<dynamic>(
+        path,
+        queryParameters: queryParameters,
+        options: Options(validateStatus: (_) => true),
+      );
+    } on DioException catch (error) {
+      throw _buildApiException(error);
+    } catch (_) {
+      throw ApiException(
+        'Une erreur inattendue est survenue. Veuillez reessayer.',
+      );
+    }
+  }
+
+  Future<void> clearSession() async {
+    await _ensureInitialized();
+    await _cookieJar.deleteAll();
+  }
+
+  void _throwIfErrorStatus(Response<dynamic> response) {
+    final int? statusCode = response.statusCode;
+    if (statusCode != null && statusCode >= 400) {
+      throw ApiException(
+        _extractResponseMessage(response.data),
+        statusCode: statusCode,
+      );
+    }
+  }
+
+  ApiException _buildApiException(DioException error) {
+    final Response<dynamic>? response = error.response;
+    if (response != null) {
+      return ApiException(
+        _extractResponseMessage(response.data),
+        statusCode: response.statusCode,
+      );
+    }
+
+    if (error.type == DioExceptionType.connectionTimeout ||
+        error.type == DioExceptionType.receiveTimeout ||
+        error.type == DioExceptionType.connectionError) {
+      return ApiException(
+        'Impossible de contacter le serveur. Verifiez votre connexion.',
+      );
+    }
+
+    return ApiException('Une erreur est survenue pendant la requete.');
+  }
+
+  String _extractResponseMessage(Object? payload) {
+    if (payload is Map<String, dynamic>) {
+      final Object? rawErrors = payload['errors'];
       if (rawErrors is Map<String, dynamic>) {
         for (final Object? fieldValue in rawErrors.values) {
           if (fieldValue is List && fieldValue.isNotEmpty) {
@@ -78,15 +248,10 @@ class ApiClient {
         }
       }
 
-      if (topLevelMessage != null && topLevelMessage.trim().isNotEmpty) {
-        return topLevelMessage.trim();
+      final String? message = payload['message']?.toString().trim();
+      if (message != null && message.isNotEmpty) {
+        return message;
       }
-    }
-
-    if (error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout ||
-        error.type == DioExceptionType.connectionError) {
-      return 'Impossible de contacter le serveur. Verifiez votre connexion.';
     }
 
     return 'Une erreur est survenue pendant la requete.';

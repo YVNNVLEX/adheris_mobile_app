@@ -43,6 +43,8 @@ class AuthViewModel extends StateNotifier<AuthState> {
 
   final AuthRepository _repository;
 
+  bool get isAuthenticated => state.currentUser != null;
+
   Future<bool> login({
     required String email,
     required String password,
@@ -71,6 +73,93 @@ class AuthViewModel extends StateNotifier<AuthState> {
         errorMessage: 'Impossible de se connecter pour le moment.',
       );
       return false;
+    }
+  }
+
+  Future<bool> restoreSession() async {
+    state = state.copyWith(isLoading: true, clearError: true);
+
+    try {
+      final AuthenticatedUser? user = await _repository.getCurrentUser();
+      if (user == null) {
+        state = state.copyWith(
+          isLoading: false,
+          clearError: true,
+          clearUser: true,
+        );
+        return false;
+      }
+
+      state = state.copyWith(
+        isLoading: false,
+        currentUser: user,
+        clearError: true,
+      );
+      return true;
+    } on ApiException catch (error) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: error.statusCode == 401 ? null : error.message,
+        clearError: error.statusCode == 401,
+        clearUser: true,
+      );
+      return false;
+    } catch (_) {
+      state = state.copyWith(
+        isLoading: false,
+        clearError: true,
+        clearUser: true,
+      );
+      return false;
+    }
+  }
+
+  Future<void> logout() async {
+    state = state.copyWith(isLoading: true, clearError: true);
+
+    try {
+      await _repository.logout();
+      state = state.copyWith(
+        isLoading: false,
+        clearError: true,
+        clearUser: true,
+      );
+    } on ApiException catch (error) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: error.statusCode == 401 ? null : error.message,
+        clearError: error.statusCode == 401,
+        clearUser: true,
+      );
+    } catch (_) {
+      state = state.copyWith(
+        isLoading: false,
+        clearError: true,
+        clearUser: true,
+      );
+    }
+  }
+
+  Future<void> refreshSessionSilently() async {
+    if (state.currentUser == null) {
+      return;
+    }
+
+    try {
+      final AuthenticatedUser? user = await _repository.getCurrentUser();
+
+      if (user == null) {
+        state = state.copyWith(clearError: true, clearUser: true);
+        return;
+      }
+
+      state = state.copyWith(currentUser: user, clearError: true);
+    } on ApiException catch (error) {
+      if (error.statusCode == 401) {
+        state = state.copyWith(clearError: true, clearUser: true);
+      }
+    } catch (_) {
+      // Keep the current in-memory state on transient failures.
     }
   }
 

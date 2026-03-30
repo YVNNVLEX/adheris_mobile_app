@@ -43,7 +43,7 @@ class Buttons extends StatelessWidget {
           ? const SizedBox(
               width: 22,
               height: 22,
-              child: CircularProgressIndicator(strokeWidth: 2),
+              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white, backgroundColor: primaryColor,),
             )
           : Row(
               mainAxisSize: MainAxisSize.min,

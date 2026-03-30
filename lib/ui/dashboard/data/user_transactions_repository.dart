@@ -6,6 +6,7 @@ abstract class UserTransactionsRepository {
   Future<List<UserTransaction>> fetchTransactions({
     required int adherentId,
     int perPage,
+    String? operationType,
   });
 }
 
@@ -19,12 +20,15 @@ class UserTransactionsRepositoryImpl implements UserTransactionsRepository {
   Future<List<UserTransaction>> fetchTransactions({
     required int adherentId,
     int perPage = 5,
+    String? operationType,
   }) async {
     final response = await _apiClient.get(
       '/api/v1/treasury/operations',
       queryParameters: <String, dynamic>{
         'adherent_id': adherentId,
         'per_page': perPage,
+        if (operationType != null && operationType.trim().isNotEmpty)
+          'operation_type': operationType,
       },
     );
 
