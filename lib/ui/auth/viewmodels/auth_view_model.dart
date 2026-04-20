@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
+import '../../../core/services/push_notification_service.dart';
 import '../data/auth_repository.dart';
 import '../models/authenticated_user.dart';
 
@@ -42,6 +43,7 @@ class AuthViewModel extends StateNotifier<AuthState> {
   AuthViewModel(this._repository) : super(const AuthState());
 
   final AuthRepository _repository;
+  final PushNotificationService _push = PushNotificationService();
 
   bool get isAuthenticated => state.currentUser != null;
 
@@ -116,6 +118,9 @@ class AuthViewModel extends StateNotifier<AuthState> {
 
   Future<void> logout() async {
     state = state.copyWith(isLoading: true, clearError: true);
+
+    // Best-effort: remove FCM token before session is invalidated.
+    await _push.unregisterCurrentToken();
 
     try {
       await _repository.logout();

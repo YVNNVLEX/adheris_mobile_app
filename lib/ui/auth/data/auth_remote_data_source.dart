@@ -84,6 +84,21 @@ class AuthRemoteDataSource {
     }
   }
 
+  Future<void> updatePassword({
+    required String currentPassword,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    await _apiClient.post(
+      '/api/v1/auth/password',
+      data: <String, dynamic>{
+        'current_password': currentPassword,
+        'password': password,
+        'password_confirmation': passwordConfirmation,
+      },
+    );
+  }
+
   AuthenticatedUser _mapAuthenticatedUser(Object? payload) {
     if (payload is! Map<String, dynamic>) {
       throw ApiException('Reponse serveur invalide.');

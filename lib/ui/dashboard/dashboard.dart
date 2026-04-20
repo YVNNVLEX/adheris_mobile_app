@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
@@ -99,9 +98,8 @@ class _DashboardState extends ConsumerState<Dashboard> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: SvgPicture.asset(
-          'assets/image/adheris.svg',
-          semanticsLabel: 'Logo Adheris',
+        leading: Padding(
+          padding: const EdgeInsets.all(8),
         ),
         actions: <Widget>[
           IconButton(
@@ -176,6 +174,13 @@ class _DashboardState extends ConsumerState<Dashboard> {
                         labelMenu: 'Don',
                         iconMenu: Icon(Icons.volunteer_activism_outlined),
                         routing: '/dashboard/don',
+                      ),
+                    ),
+                    Expanded(
+                      child: Menu(
+                        labelMenu: 'Boutique',
+                        iconMenu: Icon(Icons.shopping_bag_outlined),
+                        routing: '/dashboard/boutique',
                       ),
                     ),
                   ],
@@ -289,11 +294,21 @@ class _DashboardState extends ConsumerState<Dashboard> {
         return <Widget>[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: DashboardProfileCard(summary: summary.user),
+            child: DashboardProfileCard(
+              summary: summary.user,
+              cotisations: summary.cotisations,
+            ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: DashboardMeetingCard(meeting: summary.latestMeeting),
+            child: summary.latestMeeting == null
+                ? const DashboardMeetingCard(meeting: null)
+                : GestureDetector(
+                    onTap: () => context.go(
+                      '/dashboard/reunion/${summary.latestMeeting!.id}',
+                    ),
+                    child: DashboardMeetingCard(meeting: summary.latestMeeting),
+                  ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),

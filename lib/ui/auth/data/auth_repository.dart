@@ -11,6 +11,12 @@ abstract class AuthRepository {
   Future<AuthenticatedUser?> getCurrentUser();
 
   Future<void> logout();
+
+  Future<void> updatePassword({
+    required String currentPassword,
+    required String password,
+    required String passwordConfirmation,
+  });
 }
 
 class AuthRepositoryImpl implements AuthRepository {
@@ -40,5 +46,18 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> logout() {
     return _remoteDataSource.logout();
+  }
+
+  @override
+  Future<void> updatePassword({
+    required String currentPassword,
+    required String password,
+    required String passwordConfirmation,
+  }) {
+    return _remoteDataSource.updatePassword(
+      currentPassword: currentPassword,
+      password: password,
+      passwordConfirmation: passwordConfirmation,
+    );
   }
 }

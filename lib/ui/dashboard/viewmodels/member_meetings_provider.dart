@@ -18,3 +18,17 @@ final memberMeetingsProvider = FutureProvider<List<MemberMeeting>>((Ref ref) {
       .watch(memberMeetingsRepositoryProvider)
       .fetchMeetings(perPage: 100);
 });
+
+final memberMeetingDetailsProvider = FutureProvider.family<MemberMeeting, int>((
+  Ref ref,
+  int meetingId,
+) {
+  final authState = ref.watch(authViewModelProvider);
+  if (authState.currentUser?.adherent == null) {
+    throw StateError('Profil adherent indisponible.');
+  }
+
+  return ref
+      .watch(memberMeetingsRepositoryProvider)
+      .fetchMeetingDetails(meetingId: meetingId);
+});

@@ -199,6 +199,52 @@ class ApiClient {
     }
   }
 
+  Future<String> downloadFile(
+    String path, {
+    String? fileName,
+    String subdirectory = 'downloads',
+  }) async {
+    try {
+      await _ensureInitialized();
+
+      final Directory appDirectory = await getApplicationDocumentsDirectory();
+      final String safeSubdirectory = _sanitizeFileComponent(subdirectory);
+      final Directory targetDirectory = Directory(
+        safeSubdirectory.isEmpty
+            ? appDirectory.path
+            : '${appDirectory.path}${Platform.pathSeparator}$safeSubdirectory',
+      );
+
+      if (!targetDirectory.existsSync()) {
+        targetDirectory.createSync(recursive: true);
+      }
+
+      final String resolvedFileName = _sanitizeFileComponent(
+        fileName ?? _extractFileName(path),
+      );
+      final String fallbackFileName = resolvedFileName.isNotEmpty
+          ? resolvedFileName
+          : 'telechargement-${DateTime.now().millisecondsSinceEpoch}.bin';
+      final String targetPath =
+          '${targetDirectory.path}${Platform.pathSeparator}$fallbackFileName';
+
+      await _dio.download(
+        path,
+        targetPath,
+        options: Options(responseType: ResponseType.bytes),
+        deleteOnError: true,
+      );
+
+      return targetPath;
+    } on DioException catch (error) {
+      throw _buildApiException(error);
+    } catch (_) {
+      throw ApiException(
+        'Une erreur inattendue est survenue. Veuillez reessayer.',
+      );
+    }
+  }
+
   Future<void> clearSession() async {
     await _ensureInitialized();
     await _cookieJar.deleteAll();
@@ -255,5 +301,19 @@ class ApiClient {
     }
 
     return 'Une erreur est survenue pendant la requete.';
+  }
+
+  String _extractFileName(String path) {
+    final Uri? uri = Uri.tryParse(path);
+    if (uri != null && uri.pathSegments.isNotEmpty) {
+      return uri.pathSegments.last;
+    }
+
+    final List<String> segments = path.split(RegExp(r'[\\/]'));
+    return segments.isNotEmpty ? segments.last : '';
+  }
+
+  String _sanitizeFileComponent(String value) {
+    return value.replaceAll(RegExp(r'[<>:"/\\|?*]'), '_').trim();
   }
 }

@@ -64,6 +64,10 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFFFFBF8),
       appBar: AppBar(
+        leading: IconButton(
+          onPressed: () => context.go('/dashboard/setting'),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+        ),
         title: Text(
           'Modifier mes informations',
           style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
@@ -270,7 +274,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Vos informations ont ete mises a jour.')),
       );
-      context.pop();
+      context.go('/dashboard/setting');
     } on ApiException catch (error) {
       if (!mounted) {
         return;

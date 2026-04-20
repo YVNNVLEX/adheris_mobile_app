@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "209415346215",
+    "project_id": "pandora-d5b7d",
+    "storage_bucket": "pandora-d5b7d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:209415346215:android:ef0404ddb775295f58d602",
+        "android_client_info": {
+          "package_name": "com.example.adheris"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAqPswWstOj_XBs4btS1TNCq4TMLTGcIn4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

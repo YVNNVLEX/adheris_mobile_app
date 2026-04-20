@@ -5,8 +5,12 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../utils/constant.dart';
 import '../../auth/viewmodels/auth_view_model.dart';
+import '../data/member_file_download_service.dart';
+import '../models/dashboard_summary.dart';
 import '../models/user_transaction.dart';
+import '../viewmodels/dashboard_summary_provider.dart';
 import '../viewmodels/user_transactions_provider.dart';
+import '../widgets/async_download_button.dart';
 
 class CotisationScreen extends ConsumerStatefulWidget {
   const CotisationScreen({super.key});
@@ -17,6 +21,8 @@ class CotisationScreen extends ConsumerStatefulWidget {
 
 class _CotisationScreenState extends ConsumerState<CotisationScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final MemberFileDownloadService _downloadService =
+      MemberFileDownloadService();
 
   @override
   void dispose() {
@@ -54,6 +60,10 @@ class _CotisationScreenState extends ConsumerState<CotisationScreen> {
     final AsyncValue<List<UserTransaction>> transactionsAsync = ref.watch(
       cotisationTransactionsProvider,
     );
+    final DashboardCotisationSummary? cotisations = ref
+        .watch(dashboardSummaryProvider)
+        .valueOrNull
+        ?.cotisations;
 
     return Scaffold(
       backgroundColor: const Color(0xFFFFFBF8),
@@ -83,11 +93,13 @@ class _CotisationScreenState extends ConsumerState<CotisationScreen> {
               return _buildScrollView(
                 transactions: transactions,
                 visibleTransactions: _applySearch(transactions),
+                cotisations: cotisations,
               );
             },
             loading: () => _buildScrollView(
               transactions: const <UserTransaction>[],
               visibleTransactions: const <UserTransaction>[],
+              cotisations: cotisations,
               stateSection: const _SectionStateCard(
                 icon: Icons.receipt_long_outlined,
                 title: 'Chargement des transactions',
@@ -100,6 +112,7 @@ class _CotisationScreenState extends ConsumerState<CotisationScreen> {
               return _buildScrollView(
                 transactions: const <UserTransaction>[],
                 visibleTransactions: const <UserTransaction>[],
+                cotisations: cotisations,
                 stateSection: _SectionStateCard(
                   icon: Icons.wifi_off_rounded,
                   title: 'Impossible de charger les transactions',
@@ -119,6 +132,7 @@ class _CotisationScreenState extends ConsumerState<CotisationScreen> {
   Widget _buildScrollView({
     required List<UserTransaction> transactions,
     required List<UserTransaction> visibleTransactions,
+    DashboardCotisationSummary? cotisations,
     Widget? stateSection,
   }) {
     final bool isFiltering = _searchController.text.trim().isNotEmpty;
@@ -134,6 +148,13 @@ class _CotisationScreenState extends ConsumerState<CotisationScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
+                if (cotisations?.certificateAvailable == true) ...<Widget>[
+                  _CertificateCard(
+                    year: cotisations!.year,
+                    downloadService: _downloadService,
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 _SearchBar(
                   controller: _searchController,
                   onChanged: (_) => setState(() {}),
@@ -198,12 +219,93 @@ class _CotisationScreenState extends ConsumerState<CotisationScreen> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: _TransactionTile(
                     transaction: visibleTransactions[index],
+                    downloadService: _downloadService,
                   ),
                 );
               }, childCount: visibleTransactions.length),
             ),
           ),
       ],
+    );
+  }
+}
+
+class _CertificateCard extends StatelessWidget {
+  const _CertificateCard({
+    required this.year,
+    required this.downloadService,
+  });
+
+  final int year;
+  final MemberFileDownloadService downloadService;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[Color(0xFF15803D), Color(0xFF22C55E)],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: Color(0x2816A34A),
+            blurRadius: 20,
+            offset: Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(
+              Icons.workspace_premium_rounded,
+              color: Colors.white,
+              size: 26,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Cotisation soldee $year',
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+                Text(
+                  'Telechargez votre certificat d\'adhesion',
+                  style: GoogleFonts.poppins(
+                    fontSize: 11,
+                    color: Colors.white.withValues(alpha: 0.85),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          AsyncDownloadButton(
+            label: 'Certificat',
+            icon: Icons.download_rounded,
+            compact: true,
+            onDownload: () => downloadService.downloadCertificate(year: year),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -246,9 +348,13 @@ class _SearchBar extends StatelessWidget {
 }
 
 class _TransactionTile extends StatelessWidget {
-  const _TransactionTile({required this.transaction});
+  const _TransactionTile({
+    required this.transaction,
+    required this.downloadService,
+  });
 
   final UserTransaction transaction;
+  final MemberFileDownloadService downloadService;
 
   @override
   Widget build(BuildContext context) {
@@ -257,47 +363,98 @@ class _TransactionTile extends StatelessWidget {
         : Colors.green.shade700;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         color: const Color(0xFFF7F7F9),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  transaction.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF2B1D16),
-                  ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      transaction.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF2B1D16),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      transaction.displayDate,
+                      style: GoogleFonts.poppins(
+                        fontSize: 11,
+                        color: const Color(0xFF7A6A61),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  transaction.displayDate,
-                  style: GoogleFonts.poppins(
-                    fontSize: 11,
-                    color: const Color(0xFF7A6A61),
-                  ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                transaction.signedAmount,
+                style: GoogleFonts.poppins(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: amountColor,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          Text(
-            transaction.signedAmount,
-            style: GoogleFonts.poppins(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: amountColor,
-            ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              if (transaction.receiptNumber != null)
+                _ReceiptBadge(label: 'Recu ${transaction.receiptNumber}'),
+              if (transaction.canDownloadReceipt)
+                AsyncDownloadButton(
+                  label: 'Recu',
+                  compact: true,
+                  onDownload: () =>
+                      downloadService.downloadReceipt(transaction),
+                )
+              else
+                const _ReceiptBadge(label: 'Recu indisponible'),
+            ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ReceiptBadge extends StatelessWidget {
+  const _ReceiptBadge({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF0E6),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: GoogleFonts.poppins(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: const Color(0xFF7F3A18),
+        ),
       ),
     );
   }

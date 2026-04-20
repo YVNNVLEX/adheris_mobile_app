@@ -46,6 +46,51 @@ class MeetingAttendanceSummary {
   }
 }
 
+class MeetingAttachment {
+  const MeetingAttachment({
+    required this.id,
+    required this.title,
+    required this.summary,
+    required this.fileName,
+    required this.mimeType,
+    required this.documentDateLabel,
+    required this.downloadAvailable,
+    required this.downloadUrl,
+  });
+
+  final int id;
+  final String title;
+  final String? summary;
+  final String fileName;
+  final String? mimeType;
+  final String documentDateLabel;
+  final bool downloadAvailable;
+  final String? downloadUrl;
+
+  String get displayTitle {
+    final String trimmedTitle = title.trim();
+    if (trimmedTitle.isNotEmpty) {
+      return trimmedTitle;
+    }
+
+    final String trimmedFileName = fileName.trim();
+    return trimmedFileName.isNotEmpty ? trimmedFileName : 'Document';
+  }
+
+  factory MeetingAttachment.fromJson(Map<String, dynamic> json) {
+    return MeetingAttachment(
+      id: _toInt(json['id']),
+      title: json['title']?.toString() ?? '',
+      summary: _normalizedString(json['summary']),
+      fileName: json['file_name']?.toString() ?? '',
+      mimeType: _normalizedString(json['mime_type']),
+      documentDateLabel: json['document_date_label']?.toString() ?? '-',
+      downloadAvailable: _toBool(json['download_available']),
+      downloadUrl: _normalizedString(json['download_url']),
+    );
+  }
+}
+
 class MemberMeeting {
   const MemberMeeting({
     required this.id,
@@ -63,6 +108,8 @@ class MemberMeeting {
     required this.attendance,
     required this.isPending,
     required this.minutesAvailable,
+    required this.minutesHtml,
+    required this.attachments,
   });
 
   final int id;
@@ -80,6 +127,14 @@ class MemberMeeting {
   final MeetingAttendanceSummary? attendance;
   final bool isPending;
   final bool minutesAvailable;
+  final String? minutesHtml;
+  final List<MeetingAttachment> attachments;
+
+  bool get isCancelled => normalizedStatus.toUpperCase() == 'CANCELLED';
+
+  bool get isCompleted => normalizedStatus.toUpperCase() == 'COMPLETED';
+
+  bool get hasMinutesContent => minutesHtml?.trim().isNotEmpty == true;
 
   String get groupLabel {
     final String name = group?.name.trim() ?? '';
@@ -102,6 +157,7 @@ class MemberMeeting {
       statusLabel,
       attendanceLabel,
       organizer?.name ?? '',
+      if (isCancelled) 'annulee',
     ].join(' ').toLowerCase();
   }
 
@@ -109,6 +165,7 @@ class MemberMeeting {
     final Object? rawGroup = json['group'];
     final Object? rawOrganizer = json['organizer'];
     final Object? rawAttendance = json['attendance'];
+    final Object? rawAttachments = json['attachments'];
 
     return MemberMeeting(
       id: _toInt(json['id']),
@@ -132,6 +189,13 @@ class MemberMeeting {
           : null,
       isPending: _toBool(json['is_pending']),
       minutesAvailable: _toBool(json['minutes_available']),
+      minutesHtml: _normalizedString(json['minutes_html']),
+      attachments: rawAttachments is List
+          ? rawAttachments
+                .whereType<Map<String, dynamic>>()
+                .map(MeetingAttachment.fromJson)
+                .toList(growable: false)
+          : const <MeetingAttachment>[],
     );
   }
 }
@@ -170,4 +234,9 @@ DateTime? _toDateTime(Object? value) {
   }
 
   return DateTime.tryParse(value.toString());
+}
+
+String? _normalizedString(Object? value) {
+  final String trimmed = value?.toString().trim() ?? '';
+  return trimmed.isEmpty ? null : trimmed;
 }

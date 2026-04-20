@@ -40,15 +40,23 @@ class SettingMenu extends StatelessWidget {
           height: 50,
           width: double.infinity,
           decoration: BoxDecoration(
-            color: Color.fromARGB(201, 224, 227, 227),
+            color: const Color.fromARGB(201, 224, 227, 227),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Row(
             children: [
-              SizedBox(width: 10),
+              const SizedBox(width: 10),
               Icon(settingIcon, color: iconColor),
-              SizedBox(width: 10),
-              Text(settingLabel, style: GoogleFonts.poppins(color: labelColor)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  settingLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(color: labelColor),
+                ),
+              ),
+              const SizedBox(width: 10),
             ],
           ),
         ),

@@ -8,9 +8,14 @@ import '../models/member_meeting.dart';
 import '../widgets/glass_chip.dart';
 
 class DashboardProfileCard extends StatelessWidget {
-  const DashboardProfileCard({super.key, required this.summary});
+  const DashboardProfileCard({
+    super.key,
+    required this.summary,
+    this.cotisations,
+  });
 
   final DashboardUserSummary summary;
+  final DashboardCotisationSummary? cotisations;
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +23,7 @@ class DashboardProfileCard extends StatelessWidget {
         .take(2)
         .toList(growable: false);
     final int remainingGroups = summary.groups.length - visibleGroups.length;
+    final bool showPaidBadge = cotisations?.isPaid == true;
 
     return _DashboardShell(
       gradient: const <Color>[Color(0xFFF06C2F), Color(0xFFF7A05A)],
@@ -28,26 +34,66 @@ class DashboardProfileCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Container(
-                width: 68,
-                height: 68,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.18),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.22),
-                  ),
-                ),
-                child: Center(
-                  child: Text(
-                    summary.initials,
-                    style: GoogleFonts.poppins(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
+              Stack(
+                clipBehavior: Clip.none,
+                children: <Widget>[
+                  Container(
+                    width: 68,
+                    height: 68,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.22),
+                      ),
+                    ),
+                    child: Center(
+                      child: Text(
+                        summary.initials,
+                        style: GoogleFonts.poppins(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  if (showPaidBadge)
+                    Positioned(
+                      bottom: -2,
+                      right: -4,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF16A34A),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: Colors.white, width: 1.5),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            const Icon(
+                              Icons.verified_rounded,
+                              size: 10,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              'Cotisation OK',
+                              style: GoogleFonts.poppins(
+                                fontSize: 8,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -529,50 +575,6 @@ class _DashboardShell extends StatelessWidget {
             child: SizedBox.expand(child: child),
           ),
         ],
-      ),
-    );
-  }
-}
-
-
-class _MetaStat extends StatelessWidget {
-  const _MetaStat({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              label,
-              style: GoogleFonts.poppins(
-                fontSize: 11,
-                color: Colors.white.withValues(alpha: 0.78),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.poppins(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-
 class GlassChip extends StatelessWidget {
-  const GlassChip({required this.label, required this.icon});
+  const GlassChip({super.key, required this.label, required this.icon});
 
   final String label;
   final IconData icon;

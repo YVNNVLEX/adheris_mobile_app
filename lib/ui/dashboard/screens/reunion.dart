@@ -194,7 +194,12 @@ class _ReunionScreenState extends ConsumerState<ReunionScreen> {
               ) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 16),
-                  child: MeetingCard(meeting: visibleMeetings[index]),
+                  child: MeetingCard(
+                    meeting: visibleMeetings[index],
+                    onTap: () => context.go(
+                      '/dashboard/reunion/${visibleMeetings[index].id}',
+                    ),
+                  ),
                 );
               }, childCount: visibleMeetings.length),
             ),
@@ -259,7 +264,7 @@ class _HeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Consultez les prochaines rencontres, leur avancement et votre statut de presence.',
+            'Consultez les prochaines rencontres, leur avancement, puis ouvrez chaque reunion pour voir le PV et les documents disponibles.',
             style: GoogleFonts.poppins(
               fontSize: 13,
               height: 1.5,
@@ -376,6 +381,11 @@ class _StatusFilters extends StatelessWidget {
         label: 'Finalisees',
         icon: Icons.task_alt_rounded,
       ),
+      _StatusFilterOption(
+        value: 'CANCELLED',
+        label: 'Annulees',
+        icon: Icons.event_busy_rounded,
+      ),
     ];
 
     return Align(
@@ -472,39 +482,66 @@ class _MeetingsOverview extends StatelessWidget {
           (MemberMeeting meeting) => meeting.normalizedStatus == 'COMPLETED',
         )
         .length;
+    final int cancelledCount = meetings
+        .where(
+          (MemberMeeting meeting) => meeting.normalizedStatus == 'CANCELLED',
+        )
+        .length;
 
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: _OverviewCard(
-            label: 'A venir',
-            value: pendingCount.toString(),
-            icon: Icons.upcoming_rounded,
-            tint: const Color(0xFFFFE1CF),
-            iconColor: const Color(0xFFBF5A1D),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _OverviewCard(
-            label: 'En cours',
-            value: inProgressCount.toString(),
-            icon: Icons.waves_rounded,
-            tint: const Color(0xFFDDF3FB),
-            iconColor: const Color(0xFF0B7FAB),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _OverviewCard(
-            label: 'Finalisees',
-            value: completedCount.toString(),
-            icon: Icons.verified_rounded,
-            tint: const Color(0xFFE1F5EA),
-            iconColor: const Color(0xFF2B8A57),
-          ),
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final bool compact = constraints.maxWidth < 540;
+        final double cardWidth = compact
+            ? (constraints.maxWidth - 12) / 2
+            : (constraints.maxWidth - 36) / 4;
+
+        return Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: <Widget>[
+            SizedBox(
+              width: cardWidth,
+              child: _OverviewCard(
+                label: 'A venir',
+                value: pendingCount.toString(),
+                icon: Icons.upcoming_rounded,
+                tint: const Color(0xFFFFE1CF),
+                iconColor: const Color(0xFFBF5A1D),
+              ),
+            ),
+            SizedBox(
+              width: cardWidth,
+              child: _OverviewCard(
+                label: 'En cours',
+                value: inProgressCount.toString(),
+                icon: Icons.waves_rounded,
+                tint: const Color(0xFFDDF3FB),
+                iconColor: const Color(0xFF0B7FAB),
+              ),
+            ),
+            SizedBox(
+              width: cardWidth,
+              child: _OverviewCard(
+                label: 'Finalisees',
+                value: completedCount.toString(),
+                icon: Icons.verified_rounded,
+                tint: const Color(0xFFE1F5EA),
+                iconColor: const Color(0xFF2B8A57),
+              ),
+            ),
+            SizedBox(
+              width: cardWidth,
+              child: _OverviewCard(
+                label: 'Annulees',
+                value: cancelledCount.toString(),
+                icon: Icons.event_busy_rounded,
+                tint: const Color(0xFFF8E1E1),
+                iconColor: const Color(0xFFC04A4A),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

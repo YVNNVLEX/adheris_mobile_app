@@ -21,7 +21,11 @@ class Menu extends StatelessWidget {
             padding: EdgeInsets.all(25)
           )
         ),
-        Text(labelMenu, style: GoogleFonts.poppins(fontSize: 15,),)
+        Text(
+          labelMenu, 
+          style: GoogleFonts.poppins(fontSize: 15,),
+          overflow: TextOverflow.ellipsis,
+        )
       ],
     );
   }

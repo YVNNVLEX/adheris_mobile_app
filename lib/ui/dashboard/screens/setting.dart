@@ -112,6 +112,16 @@ class SettingScreen extends ConsumerWidget {
                       settingIcon: Icons.notifications_outlined,
                     ),
                     const SettingMenu(
+                      routing: '/dashboard/setting/qr-code',
+                      settingLabel: 'Afficher mon QR code',
+                      settingIcon: Icons.qr_code_rounded,
+                    ),
+                    const SettingMenu(
+                      routing: '/dashboard/setting/change-password',
+                      settingLabel: 'Modifier mon mot de passe',
+                      settingIcon: Icons.lock_outline_rounded,
+                    ),
+                    const SettingMenu(
                       routing: '/dashboard/setting/user_update_info',
                       settingLabel: 'Modifier mes informations',
                       settingIcon: Icons.info_outline_rounded,

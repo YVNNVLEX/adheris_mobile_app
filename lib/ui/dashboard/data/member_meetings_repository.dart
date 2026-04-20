@@ -4,6 +4,8 @@ import '../models/member_meeting.dart';
 
 abstract class MemberMeetingsRepository {
   Future<List<MemberMeeting>> fetchMeetings({int perPage});
+
+  Future<MemberMeeting> fetchMeetingDetails({required int meetingId});
 }
 
 class MemberMeetingsRepositoryImpl implements MemberMeetingsRepository {
@@ -33,5 +35,22 @@ class MemberMeetingsRepositoryImpl implements MemberMeetingsRepository {
         .whereType<Map<String, dynamic>>()
         .map(MemberMeeting.fromJson)
         .toList(growable: false);
+  }
+
+  @override
+  Future<MemberMeeting> fetchMeetingDetails({required int meetingId}) async {
+    final response = await _apiClient.get('/api/v1/meetings/$meetingId');
+
+    final Object? payload = response.data;
+    if (payload is! Map<String, dynamic>) {
+      throw ApiException('Reponse serveur invalide pour la reunion.');
+    }
+
+    final Object? data = payload['data'];
+    if (data is! Map<String, dynamic>) {
+      throw ApiException('Detail de reunion introuvable.');
+    }
+
+    return MemberMeeting.fromJson(data);
   }
 }

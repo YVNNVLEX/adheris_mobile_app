@@ -7,6 +7,8 @@ class UserTransaction {
     required this.currency,
     required this.description,
     required this.operationDate,
+    required this.receiptNumber,
+    required this.receiptDownloadUrl,
   });
 
   final int id;
@@ -16,8 +18,12 @@ class UserTransaction {
   final String currency;
   final String? description;
   final DateTime? operationDate;
+  final String? receiptNumber;
+  final String? receiptDownloadUrl;
 
   bool get isOutgoing => direction.toUpperCase() == 'OUT';
+
+  bool get canDownloadReceipt => receiptDownloadUrl?.trim().isNotEmpty == true;
 
   String get title {
     final String raw = description?.trim() ?? '';
@@ -52,18 +58,31 @@ class UserTransaction {
       direction,
       signedAmount,
       displayDate,
+      receiptNumber ?? '',
     ].join(' ').toLowerCase();
   }
 
   factory UserTransaction.fromJson(Map<String, dynamic> json) {
+    final int resolvedId = _toInt(json['id']);
+    final String? resolvedReceiptNumber = _normalizedString(
+      json['receipt_number'],
+    );
+
     return UserTransaction(
-      id: _toInt(json['id']),
+      id: resolvedId,
       operationType: json['operation_type']?.toString() ?? 'TRANSACTION',
       direction: json['direction']?.toString() ?? 'IN',
       amountCents: _toInt(json['amount_cents']),
       currency: json['currency']?.toString() ?? 'XOF',
       description: json['description']?.toString(),
       operationDate: _toDateTime(json['operation_date']),
+      receiptNumber: resolvedReceiptNumber,
+      receiptDownloadUrl:
+          _normalizedString(json['receipt_download_url']) ??
+          _normalizedString(json['receipt_download_path']) ??
+          (resolvedReceiptNumber != null
+              ? '/member/receipts/$resolvedId'
+              : null),
     );
   }
 }
@@ -86,4 +105,9 @@ DateTime? _toDateTime(Object? value) {
   }
 
   return DateTime.tryParse(value.toString());
+}
+
+String? _normalizedString(Object? value) {
+  final String trimmed = value?.toString().trim() ?? '';
+  return trimmed.isEmpty ? null : trimmed;
 }

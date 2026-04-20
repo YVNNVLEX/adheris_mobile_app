@@ -90,6 +90,7 @@ class DashboardCotisationSummary {
     required this.amountRemainingCents,
     required this.progressRatio,
     required this.progressPercentage,
+    required this.certificateAvailable,
   });
 
   final int year;
@@ -102,6 +103,9 @@ class DashboardCotisationSummary {
   final int amountRemainingCents;
   final double progressRatio;
   final double progressPercentage;
+  final bool certificateAvailable;
+
+  bool get isPaid => status == 'PAID' || status == 'PAYE' || status == 'UP_TO_DATE';
 
   factory DashboardCotisationSummary.fromJson(Map<String, dynamic> json) {
     return DashboardCotisationSummary(
@@ -115,6 +119,7 @@ class DashboardCotisationSummary {
       amountRemainingCents: _toInt(json['amount_remaining_cents']),
       progressRatio: _toDouble(json['progress_ratio']),
       progressPercentage: _toDouble(json['progress_percentage']),
+      certificateAvailable: _toBool(json['certificate_available']),
     );
   }
 }
